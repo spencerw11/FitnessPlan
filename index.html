@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Plan">
+<title>My Plan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f0f0f;--card:#1a1a1a;--accent:#e8ff00;--text:#fff;--muted:#888;--border:#2a2a2a}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,sans-serif;min-height:100vh;padding-bottom:90px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:12px 4px 8px;background:none;border:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.nav-btn.active{color:var(--accent)}
+.nav-btn svg{width:22px;height:22px}
+.header{padding:56px 20px 16px;background:linear-gradient(180deg,#1a1a1a 0%,var(--bg) 100%)}
+.header h1{font-size:28px;font-weight:700}
+.header p{color:var(--muted);font-size:13px;margin-top:4px}
+.badge{display:inline-block;background:var(--accent);color:#000;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:8px}
+.page{display:none;padding:0 16px}
+.page.active{display:block}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.totals{display:flex;gap:8px;margin-bottom:12px}
+.total-pill{flex:1;background:var(--card);border-radius:12px;padding:12px 8px;text-align:center;border:1px solid var(--border)}
+.total-pill .val{font-size:20px;font-weight:800;color:var(--accent)}
+.total-pill .lbl{font-size:10px;color:var(--muted);margin-top:2px}
+.meal-slot{margin-bottom:14px}
+.meal-slot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.meal-time-label{font-size:13px;font-weight:700;color:var(--accent)}
+.slot-nav{display:flex;align-items:center;gap:10px}
+.slot-arrow{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;width:28px;height:28px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.slot-counter{font-size:12px;color:var(--muted)}
+.meal-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.meal-flavor{background:#222;padding:8px 14px;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.meal-item{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--border);font-size:15px}
+.meal-item:last-of-type{border-bottom:none}
+.meal-item .weight{font-weight:700;color:var(--accent)}
+.meal-macros{display:flex;border-top:1px solid var(--border)}
+.macro{flex:1;text-align:center;padding:8px 4px;border-right:1px solid var(--border)}
+.macro:last-child{border-right:none}
+.macro-val{font-size:15px;font-weight:700}
+.macro-label{font-size:10px;color:var(--muted)}
+.tip{background:#1e1e00;border:1px solid #3a3a00;border-radius:12px;padding:12px 14px;font-size:13px;color:#ccc;line-height:1.5;margin-bottom:12px}
+.tip strong{color:var(--accent)}
+.day-tab-row{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.day-tab{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.day-tab.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.exercise{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+.exercise:last-child{border-bottom:none}
+.ex-name{font-size:15px}
+.ex-sets{font-size:13px;color:var(--accent);font-weight:600}
+.grocery-cat{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 8px}
+.grocery-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:15px}
+.grocery-item:last-child{border-bottom:none}
+.grocery-amt{color:var(--muted);font-size:13px}
+.week-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:12px}
+.week-row:last-child{border-bottom:none}
+.week-num{width:56px;font-size:12px;color:var(--muted);font-weight:600}
+.week-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.week-bar{height:100%;background:var(--accent);border-radius:3px}
+.week-weight{font-size:14px;font-weight:700;width:60px;text-align:right}
+</style>
+</head>
+<body>
+
+<div id="page-meals" class="page active">
+  <div class="header"><h1>Nutrition 🥩</h1><p>Cooked weights — weigh on plate after cooking</p><span class="badge">1,700 kcal · ~189g protein</span></div>
+  <div class="totals">
+    <div class="total-pill"><div class="val">1,700</div><div class="lbl">Calories</div></div>
+    <div class="total-pill"><div class="val">189g</div><div class="lbl">Protein</div></div>
+    <div class="total-pill"><div class="val">3+snack</div><div class="lbl">Meals</div></div>
+  </div>
+  <div class="meal-slot"><div class="meal-slot-header"><div class="meal-time-label">☀️ Meal 1 — 9:30am</div><div class="slot-nav"><button class="slot-arrow" onclick="changeOption('m1',-1)">‹</button><span class="slot-counter" id="m1-counter">1 / 4</span><button class="slot-arrow" onclick="changeOption('m1',1)">›</button></div></div><div class="meal-card" id="m1-card"></div></div>
+  <div class="meal-slot"><div class="meal-slot-header"><div class="meal-time-label">🌤 Meal 2 — 1:00pm</div><div class="slot-nav"><button class="slot-arrow" onclick="changeOption('m2',-1)">‹</button><span class="slot-counter" id="m2-counter">1 / 4</span><button class="slot-arrow" onclick="changeOption('m2',1)">›</button></div></div><div class="meal-card" id="m2-card"></div></div>
+  <div class="meal-slot"><div class="meal-slot-header"><div class="meal-time-label">🌙 Meal 3 — 5:30pm</div><div class="slot-nav"><button class="slot-arrow" onclick="changeOption('m3',-1)">‹</button><span class="slot-counter" id="m3-counter">1 / 4</span><button class="slot-arrow" onclick="changeOption('m3',1)">›</button></div></div><div class="meal-card" id="m3-card"></div></div>
+  <div class="meal-slot"><div class="meal-slot-header"><div class="meal-time-label">⚡ Snack — between meals</div><div class="slot-nav"><button class="slot-arrow" onclick="changeOption('ms',-1)">‹</button><span class="slot-counter" id="ms-counter">1 / 3</span><button class="slot-arrow" onclick="changeOption('ms',1)">›</button></div></div><div class="meal-card" id="ms-card"></div></div>
+  <div class="tip"><strong>Prep tip:</strong> Cook all proteins and rice Sunday + Wednesday (~45 min). Weigh portions cold into containers.</div>
+  <div class="tip"><strong>Tuna:</strong> Max 2x/week due to mercury. Use canned salmon as swap.</div>
+</div>
+
+<div id="page-workout" class="page">
+  <div class="header"><h1>Training 💪</h1><p>Push · Pull · Legs — 3x/week</p></div>
+  <div class="day-tab-row">
+    <button class="day-tab active" onclick="showDay('push',this)">Push</button>
+    <button class="day-tab" onclick="showDay('pull',this)">Pull</button>
+    <button class="day-tab" onclick="showDay('legs',this)">Legs</button>
+    <button class="day-tab" onclick="showDay('cardio',this)">Cardio</button>
+  </div>
+  <div id="day-push" class="card">
+    <div class="card-title">Chest · Shoulders · Triceps · 1 warm-up + 2 working sets each</div>
+    <div class="exercise"><span class="ex-name">🏆 Incline Smith Machine Press</span><span class="ex-sets">1W + 2×6</span></div>
+    <div class="exercise"><span class="ex-name">Flat Chest Machine</span><span class="ex-sets">1W + 2×8</span></div>
+    <div class="exercise"><span class="ex-name">Pec Dec</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Shoulder Press Machine</span><span class="ex-sets">1W + 2×8</span></div>
+    <div class="exercise"><span class="ex-name">Cable Lateral Raise</span><span class="ex-sets">1W + 2×12</span></div>
+    <div class="exercise"><span class="ex-name">Tricep Pushdown (cable)</span><span class="ex-sets">1W + 2×10</span></div>
+    <div style="padding:10px 0 2px;font-size:12px;color:var(--muted)">W = warm-up set (~50% of working weight). Go as heavy as possible on working sets.</div>
+  </div>
+  <div id="day-pull" class="card" style="display:none">
+    <div class="card-title">Back · Biceps · 1 warm-up + 2 working sets each</div>
+    <div class="exercise"><span class="ex-name">🏆 Lat Pulldown (cable)</span><span class="ex-sets">1W + 2×8</span></div>
+    <div class="exercise"><span class="ex-name">Seated Row Machine</span><span class="ex-sets">1W + 2×8</span></div>
+    <div class="exercise"><span class="ex-name">Cable Row (close grip)</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Face Pulls (cable)</span><span class="ex-sets">1W + 2×12</span></div>
+    <div class="exercise"><span class="ex-name">Bicep Curl Machine</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Hammer Curl (cable rope)</span><span class="ex-sets">1W + 2×10</span></div>
+    <div style="padding:10px 0 2px;font-size:12px;color:var(--muted)">W = warm-up set (~50% of working weight).</div>
+  </div>
+  <div id="day-legs" class="card" style="display:none">
+    <div class="card-title">Legs · 1 warm-up + 2 working sets each</div>
+    <div class="exercise"><span class="ex-name">🏆 Leg Press Machine</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Smith Machine RDL</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Leg Curl Machine</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Leg Extension Machine</span><span class="ex-sets">1W + 2×10</span></div>
+    <div class="exercise"><span class="ex-name">Calf Raise (leg press or machine)</span><span class="ex-sets">1W + 2×15</span></div>
+    <div style="padding:10px 0 2px;font-size:12px;color:var(--muted)">W = warm-up set (~50% of working weight). Leg press is your primary compound.</div>
+  </div>
+  <div id="day-cardio" class="card" style="display:none">
+    <div class="card-title">Cardio by Phase</div>
+    <div class="exercise"><span class="ex-name">Weeks 1–4: Brisk walk (off days)</span><span class="ex-sets">2×/wk · 35min</span></div>
+    <div class="exercise"><span class="ex-name">Weeks 5–8: Brisk walk</span><span class="ex-sets">3×/wk · 35min</span></div>
+    <div class="exercise"><span class="ex-name">Weeks 5–8: Incline walk post-lift</span><span class="ex-sets">1×/wk · 20min</span></div>
+    <div class="exercise"><span class="ex-name">Weeks 9–12: Walk or light jog</span><span class="ex-sets">3–4×/wk</span></div>
+    <div style="height:10px"></div>
+    <div class="tip" style="margin:0"><strong>Rule:</strong> Always after lifting or on off days. Never before lifting.</div>
+  </div>
+</div>
+
+<div id="page-grocery" class="page">
+  <div class="header"><h1>Groceries 🛒</h1><p>Weekly — 2 people, 7 days</p></div>
+  <div class="card">
+    <div class="grocery-cat">🥩 Proteins</div>
+    <div class="grocery-item"><span>Chicken breast</span><span class="grocery-amt">5 lbs</span></div>
+    <div class="grocery-item"><span>Ground turkey 93/7</span><span class="grocery-amt">4 lbs</span></div>
+    <div class="grocery-item"><span>Lean ground beef 96/4</span><span class="grocery-amt">2 lbs</span></div>
+    <div class="grocery-item"><span>Canned tuna (max 2x/wk)</span><span class="grocery-amt">2 cans</span></div>
+    <div class="grocery-item"><span>Canned salmon</span><span class="grocery-amt">4 cans</span></div>
+    <div class="grocery-item"><span>Greek yogurt 0% (wife)</span><span class="grocery-amt">1 large tub</span></div>
+    <div class="grocery-item"><span>Deli turkey (wife)</span><span class="grocery-amt">1 lb</span></div>
+    <div class="grocery-cat">🍚 Carbs</div>
+    <div class="grocery-item"><span>White rice (dry)</span><span class="grocery-amt">4 lbs</span></div>
+    <div class="grocery-item"><span>Oats (wife)</span><span class="grocery-amt">1 large container</span></div>
+    <div class="grocery-item"><span>Whole wheat wraps</span><span class="grocery-amt">2 packs (10ct)</span></div>
+    <div class="grocery-item"><span>Corn tortillas (small)</span><span class="grocery-amt">1 pack</span></div>
+    <div class="grocery-item"><span>Ezekiel/whole wheat bread (wife)</span><span class="grocery-amt">1 loaf</span></div>
+    <div class="grocery-item"><span>Bananas</span><span class="grocery-amt">1 bunch</span></div>
+    <div class="grocery-item"><span>Apples</span><span class="grocery-amt">6</span></div>
+    <div class="grocery-item"><span>Berries (fresh or frozen)</span><span class="grocery-amt">1 large bag</span></div>
+    <div class="grocery-cat">🥦 Fats + Veg</div>
+    <div class="grocery-item"><span>Avocados</span><span class="grocery-amt">5–6</span></div>
+    <div class="grocery-item"><span>Olive oil</span><span class="grocery-amt">1 bottle if low</span></div>
+    <div class="grocery-item"><span>Frozen broccoli</span><span class="grocery-amt">3 large bags</span></div>
+    <div class="grocery-item"><span>Frozen mixed veg</span><span class="grocery-amt">3 large bags</span></div>
+    <div class="grocery-item"><span>Bagged salad (romaine/mixed greens)</span><span class="grocery-amt">3 bags</span></div>
+    <div class="grocery-item"><span>Cucumber</span><span class="grocery-amt">2</span></div>
+    <div class="grocery-item"><span>Bell peppers</span><span class="grocery-amt">4</span></div>
+    <div class="grocery-cat">🧂 Pantry</div>
+    <div class="grocery-item"><span>Low sodium soy sauce</span><span class="grocery-amt">if low</span></div>
+    <div class="grocery-item"><span>Sesame oil</span><span class="grocery-amt">1 small bottle</span></div>
+    <div class="grocery-item"><span>Hot sauce</span><span class="grocery-amt">if low</span></div>
+    <div class="grocery-item"><span>Salsa (blended, no chunks)</span><span class="grocery-amt">1 jar</span></div>
+    <div class="grocery-item"><span>Garlic powder, onion powder, paprika, cumin</span><span class="grocery-amt">if low</span></div>
+    <div class="grocery-item"><span>Everything Bagel seasoning</span><span class="grocery-amt">1 jar</span></div>
+  </div>
+</div>
+
+<div id="page-progress" class="page">
+  <div class="header"><h1>Timeline 📈</h1><p>Start: 205 lbs → Goal: ~178 lbs</p></div>
+  <div class="card">
+    <div class="card-title">12-Week Projection</div>
+    <div class="week-row"><div class="week-num">Now</div><div class="week-bar-wrap"><div class="week-bar" style="width:0%"></div></div><div class="week-weight">205 lbs</div></div>
+    <div class="week-row"><div class="week-num">Week 4</div><div class="week-bar-wrap"><div class="week-bar" style="width:37%"></div></div><div class="week-weight">~195 lbs</div></div>
+    <div class="week-row"><div class="week-num">Week 8</div><div class="week-bar-wrap"><div class="week-bar" style="width:74%"></div></div><div class="week-weight">~185 lbs</div></div>
+    <div class="week-row"><div class="week-num">Week 12</div><div class="week-bar-wrap"><div class="week-bar" style="width:100%"></div></div><div class="week-weight">~178 lbs</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Weekly Check-In — Every Monday Fasted</div>
+    <div class="exercise"><span class="ex-name">Weigh yourself</span></div>
+    <div class="exercise"><span class="ex-name">Take front + side photo</span></div>
+    <div class="exercise"><span class="ex-name">No movement in 2 weeks?</span></div>
+    <div style="padding:6px 0 10px;color:var(--muted);font-size:13px">→ Drop 100 kcal OR add 1 cardio session. Not both at once.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Non-Negotiables</div>
+    <div class="tip" style="margin-bottom:8px"><strong>Caffeine cutoff:</strong> 1pm hard stop.</div>
+    <div class="tip" style="margin-bottom:8px"><strong>Sleep:</strong> 7–8 hrs. Cortisol kills fat loss.</div>
+    <div class="tip" style="margin-bottom:0"><strong>Lifting:</strong> Keep it heavy. You're cutting, not deloading.</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('meals',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    Meals
+  </button>
+  <button class="nav-btn" onclick="showPage('workout',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v6a6 6 0 0012 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+    Workout
+  </button>
+  <button class="nav-btn" onclick="showPage('grocery',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg>
+    Grocery
+  </button>
+  <button class="nav-btn" onclick="showPage('progress',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Progress
+  </button>
+</nav>
+
+<script>
+const meals={m1:[{flavor:"🌮 Mexican",items:[["Ground turkey 93/7","170g"],["White rice (cooked)","150g"],["Frozen broccoli","150g"],["Salsa (blended)","30g"]],kcal:510,pro:47},{flavor:"🥢 Asian",items:[["Chicken breast","170g"],["White rice (cooked)","150g"],["Frozen mixed veg","150g"],["Low sodium soy sauce","10g"],["Sesame oil","4g"]],kcal:505,pro:48},{flavor:"🫒 Mediterranean",items:[["Lean ground beef 96/4","160g"],["White rice (cooked)","150g"],["Cucumber","80g"],["Bell pepper","80g"],["Olive oil","5g"]],kcal:515,pro:46},{flavor:"🧂 Classic",items:[["Chicken breast","180g"],["White rice (cooked)","150g"],["Frozen broccoli","150g"],["Olive oil","5g"]],kcal:505,pro:50}],m2:[{flavor:"🌮 Mexican",items:[["Chicken breast","180g"],["Corn tortillas (2 small)","60g"],["Bell pepper (sautéed)","100g"],["Avocado","40g"]],kcal:490,pro:48},{flavor:"🥢 Asian",items:[["Ground turkey 93/7","170g"],["White rice (cooked)","120g"],["Frozen mixed veg","150g"],["Soy sauce","10g"],["Sesame oil","3g"]],kcal:485,pro:46},{flavor:"🫒 Mediterranean",items:[["Canned salmon","150g"],["White rice (cooked)","130g"],["Cucumber","80g"],["Olive oil","5g"],["Bell pepper","80g"]],kcal:490,pro:47},{flavor:"🧂 Classic",items:[["Lean ground beef 96/4","160g"],["White rice (cooked)","120g"],["Frozen broccoli","150g"],["Hot sauce","unlimited"]],kcal:485,pro:46}],m3:[{flavor:"🌮 Mexican",items:[["Ground turkey 93/7","150g"],["Whole wheat wrap","1 wrap"],["Romaine salad","unlimited"],["Avocado","50g"],["Salsa (blended)","30g"]],kcal:430,pro:40},{flavor:"🥢 Asian",items:[["Chicken breast","170g"],["White rice (cooked)","100g"],["Frozen mixed veg","150g"],["Soy sauce","10g"],["Sesame oil","3g"]],kcal:425,pro:42},{flavor:"🫒 Mediterranean",items:[["Lean ground beef 96/4","150g"],["Whole wheat wrap","1 wrap"],["Romaine salad","unlimited"],["Cucumber","60g"],["Olive oil","5g"]],kcal:435,pro:40},{flavor:"🧂 Classic",items:[["Canned tuna (max 2x/wk)","150g"],["White rice (cooked)","120g"],["Frozen broccoli","150g"],["Hot sauce","unlimited"]],kcal:420,pro:42}],ms:[{flavor:"⚡ Option 1",items:[["Chicken breast","150g"],["Whey protein shake","1 scoop in water"]],kcal:270,pro:50},{flavor:"⚡ Option 2",items:[["Ground turkey 93/7","150g"],["Whey protein shake","1 scoop in water"]],kcal:275,pro:49},{flavor:"⚡ Option 3",items:[["Canned salmon","130g"],["Whey protein shake","1 scoop in water"]],kcal:265,pro:50}]};
+const state={m1:0,m2:0,m3:0,ms:0};
+function renderMeal(slot){const opts=meals[slot];const i=state[slot];const m=opts[i];const card=document.getElementById(slot+'-card');const counter=document.getElementById(slot+'-counter');counter.textContent=`${i+1} / ${opts.length}`;let html=`<div class="meal-flavor">${m.flavor}</div>`;m.items.forEach(([name,amt])=>{html+=`<div class="meal-item"><span>${name}</span><span class="weight">${amt}</span></div>`;});html+=`<div class="meal-macros"><div class="macro"><div class="macro-val">${m.kcal}</div><div class="macro-label">kcal</div></div><div class="macro"><div class="macro-val">${m.pro}g</div><div class="macro-label">protein</div></div></div>`;card.innerHTML=html;}
+function changeOption(slot,dir){const opts=meals[slot];state[slot]=(state[slot]+dir+opts.length)%opts.length;renderMeal(slot);}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');btn.classList.add('active');}
+function showDay(day,btn){['push','pull','legs','cardio'].forEach(d=>{document.getElementById('day-'+d).style.display=d===day?'block':'none';});document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+['m1','m2','m3','ms'].forEach(renderMeal);
+</script>
+</body>
+</html>
